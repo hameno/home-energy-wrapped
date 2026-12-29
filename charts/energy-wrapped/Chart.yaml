@@ -1,0 +1,6 @@
+apiVersion: v2
+name: energy-wrapped
+description: The year in home energy as swipeable phone cards, from Home Assistant.
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "energy-wrapped.fullname" . }}
+  labels:
+    {{- include "energy-wrapped.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      {{- include "energy-wrapped.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "energy-wrapped.labels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "energy-wrapped.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: web
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.port }}
+          env:
+            - name: PORT
+              value: {{ .Values.port | quote }}
+            - name: TZ
+              value: {{ .Values.timezone | quote }}
+            - name: HA_URL
+              value: {{ required "homeAssistant.url is missing" .Values.homeAssistant.url | quote }}
+            - name: SETTINGS
+              value: {{ .Values.settings | toJson | quote }}
+            - name: HA_TOKEN_FILE
+              value: /secrets/HA_TOKEN
+          volumeMounts:
+            - name: token
+              mountPath: /secrets
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        # A mounted secret follows changes, environment variables do not.
+        - name: token
+          secret:
+            secretName: {{ .Values.homeAssistant.secret }}
+            optional: true

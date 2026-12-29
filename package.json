@@ -1,0 +1,22 @@
+{
+  "name": "energy-wrapped",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The year in home energy as swipeable phone cards, from Home Assistant.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test 'test/*.test.js'"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@fontsource-variable/gabarito": "^5.3.1"
+  },
+  "devDependencies": {
+    "ws": "^8.23.4"
+  },
+  "license": "MIT"
+}

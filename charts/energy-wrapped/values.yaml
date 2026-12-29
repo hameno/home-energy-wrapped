@@ -1,0 +1,73 @@
+image:
+  repository: ghcr.io/hameno/home-energy-wrapped
+  pullPolicy: IfNotPresent
+  tag: "latest"
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: false
+  annotations: {}
+  name: ""
+
+# One is enough: updates start the new pod before the old one stops. Each pod loads the data itself.
+replicaCount: 1
+port: 3456
+# Days and hours on the cards are in this time zone.
+timezone: Europe/Berlin
+
+homeAssistant:
+  # Required, for example http://homeassistant.local:8123
+  url: ""
+  # Secret with HA_TOKEN, a long-lived access token of a user without admin rights.
+  # It may be missing: the page then says so. A changed token is used without a restart.
+  secret: energy-wrapped
+
+# What the Energy dashboard of Home Assistant cannot tell. All of it is optional. Names are those in the dashboard.
+settings: {}
+  # Solar sources for the solar year and the sunniest day. Default: all of them.
+  # dailySolar: [Roof]
+  # The device that charges the car. Default: the car is part of the house.
+  # car: Wallbox
+  # Devices that count as one.
+  # groups:
+  #   heat pump: [Compressor, Fan]
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 96Mi
+  limits:
+    cpu: 500m
+    memory: 384Mi
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations: {}
+  hosts:
+    - host: wrapped.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []

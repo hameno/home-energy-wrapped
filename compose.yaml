@@ -1,0 +1,12 @@
+services:
+  energy-wrapped:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3456:3456"
+    environment:
+      HA_URL: http://192.168.1.10:8123 # address of your Home Assistant
+      HA_TOKEN: ${HA_TOKEN:?Put HA_TOKEN into the file .env}
+      TZ: Europe/Berlin
+      # Optional, see "Settings" in the README
+      # SETTINGS: '{"dailySolar": ["Roof"], "car": "Wallbox", "groups": {"heat pump": ["Compressor", "Fan"]}}'
