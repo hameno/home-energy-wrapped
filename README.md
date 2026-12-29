@@ -31,7 +31,7 @@ If a user with local access only cannot log in although you are at home, your br
 
 ### Docker Compose
 
-Get the code, and create a file `.env` next to `compose.yaml` with the token:
+Download [`compose.yaml`](compose.yaml) into an empty folder, and create a file `.env` next to it with the token:
 
 ```bash
 HA_TOKEN=your-token
@@ -40,17 +40,17 @@ HA_TOKEN=your-token
 Change the address and the time zone in `compose.yaml`, then start it:
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 ```
 
-Open `http://<address of the machine>:3456` on your phone. The first load can take a few minutes.
+Open `http://<address of the machine>:3456` on your phone. The first load can take a few minutes. To update the app later, run `docker compose pull` and then `docker compose up -d`.
 
 ### Kubernetes
 
 ```bash
 kubectl create namespace energy-wrapped
 kubectl -n energy-wrapped create secret generic energy-wrapped --from-literal=HA_TOKEN=your-token
-helm install energy-wrapped ./charts/energy-wrapped -n energy-wrapped -f my-values.yaml
+helm install energy-wrapped oci://ghcr.io/hameno/home-energy-wrapped/charts/energy-wrapped -n energy-wrapped -f my-values.yaml
 ```
 
 `my-values.yaml` needs at least the address of Home Assistant and the host name for the ingress:
@@ -69,9 +69,11 @@ ingress:
 #   car: Wallbox
 ```
 
-The image comes from `image.repository` in [`values.yaml`](charts/energy-wrapped/values.yaml), which also describes all other values.
+The chart brings the matching image. The ingress class is `traefik` unless you set `ingress.className`. All values are described in [`values.yaml`](charts/energy-wrapped/values.yaml).
 
 ### Node.js
+
+Get the code, then:
 
 ```bash
 npm ci
@@ -116,6 +118,8 @@ For Docker and Node.js these are environment variables. In the chart, `SETTINGS`
 | A setting has no effect | The log names every name that the Energy dashboard does not have |
 
 ## Development
+
+To run your own changes in a container, build the image with `docker build -t energy-wrapped .` and set it as `image` in `compose.yaml`.
 
 How the app behaves is described in [`specs/`](specs/README.md). A change starts there, then comes the test, then the code.
 

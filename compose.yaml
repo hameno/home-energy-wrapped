@@ -1,6 +1,6 @@
 services:
   energy-wrapped:
-    build: .
+    image: ghcr.io/hameno/home-energy-wrapped:latest
     restart: unless-stopped
     ports:
       - "3456:3456"
