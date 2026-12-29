@@ -13,6 +13,7 @@ const FILES = {
   '/': file('public/index.html', 'text/html; charset=utf-8'),
   '/main.css': file('public/main.css', 'text/css; charset=utf-8'),
   '/js/app.js': file('public/js/app.js', JS),
+  '/js/animate.js': file('public/js/animate.js', JS),
   '/js/cards.js': file('public/js/cards.js', JS),
   '/js/charts.js': file('public/js/charts.js', JS),
   '/icon.svg': file('public/icon.svg', 'image/svg+xml'),

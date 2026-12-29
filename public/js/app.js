@@ -1,3 +1,4 @@
+import { animate } from './animate.js';
 import { cards } from './cards.js';
 import { charts } from './charts.js';
 
@@ -34,6 +35,7 @@ function show({ data, loadedAt, problem }) {
   };
   const observer = new ResizeObserver((entries) => entries.forEach((e) => paint(e.target)));
   main.querySelectorAll('svg[data-chart]').forEach((svg) => observer.observe(svg));
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) animate(main);
   navigation(main);
 }
 

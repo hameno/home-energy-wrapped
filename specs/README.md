@@ -4,7 +4,7 @@ How Energy Wrapped behaves, seen from outside. A change in behaviour starts here
 
 | File | About |
 |------|-------|
-| [cards.md](cards.md) (`WRAP-1` to `WRAP-6`, `WRAP-9` to `WRAP-13`) | The cards and how their numbers are found |
+| [cards.md](cards.md) (`WRAP-1` to `WRAP-6`, `WRAP-9` to `WRAP-14`) | The cards and how their numbers are found |
 | [operation.md](operation.md) (`WRAP-7`, `WRAP-8`) | Loading the data, access and updates |
 
 ## Rules

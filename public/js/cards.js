@@ -109,7 +109,7 @@ function devices({ devices: list }) {
     const share = (kwh / first.kwh) * 100;
     const inside = i === 0 || (share > 50 && name.length < 14);
     const label = i === 0 ? '' : `<b>${inside ? '' : `${esc(upper(name))} `}${num(kwh)}</b>`;
-    return `<li><i style="width:calc(${(share * 0.94).toFixed(1)}% + 22px)">${inside ? esc(upper(name)) : ''}</i>${label}</li>`;
+    return `<li style="--i:${list.length - 1 - i}"><i style="width:calc(${(share * 0.94).toFixed(1)}% + 22px)">${inside ? esc(upper(name)) : ''}</i>${label}</li>`;
   }).join('');
   return section('dev', `<h2>Nothing used more power than your ${esc(first.name)}</h2>
     <div class="big long">${num(first.kwh)}<small>kWh</small></div>

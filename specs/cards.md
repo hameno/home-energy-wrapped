@@ -68,3 +68,10 @@ The solar year and the sunniest day need solar panels, the run without the grid 
 ### WRAP-13 Amounts appear in the currency set in Home Assistant
 
 - Test: `texts.test.js` › `shows amounts in the currency of the home`
+
+### WRAP-14 Each card plays a short animation once, when it comes into view
+
+It ends within 3 seconds, on exactly the numbers of the card. If the phone is set to reduce motion, the cards appear without animation.
+
+- Test: `animate.test.js` › `counts up to exactly the number on the card`
+- By hand: swipe through the cards on a phone, with and without reduced motion

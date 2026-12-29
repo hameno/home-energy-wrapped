@@ -19,9 +19,9 @@ export const charts = {
         return `<path d="M${r(mx + a * 1.2 * Math.cos(t))} ${r(my + a * 1.2 * Math.sin(t))}L${r(mx + b * Math.cos(t))} ${r(my + b * Math.sin(t))}"/>`;
       }).join('');
       const shape = digit === '0'
-        ? `<g stroke="${ink}" stroke-width="${r(R * 0.075)}" stroke-linecap="round">${rays}</g><circle cx="${r(mx)}" cy="${r(my)}" r="${r(a)}" fill="${ink}"/>`
+        ? `<g class="rays" stroke="${ink}" stroke-width="${r(R * 0.075)}" stroke-linecap="round">${rays}</g><circle cx="${r(mx)}" cy="${r(my)}" r="${r(a)}" fill="${ink}"/>`
         : `<text x="${r(mx)}" y="${r(my + size * 0.35)}" text-anchor="middle" style="font-size:${r(size)}px;font-weight:900;fill:${ink}">${digit}</text>`;
-      return `<rect x="${r(x)}" y="${r(y)}" width="${r(cw + 0.5)}" height="${r(ch + 0.5)}" fill="${bg}"/>${shape}`;
+      return `<g class="pop" style="--i:${i}"><rect x="${r(x)}" y="${r(y)}" width="${r(cw + 0.5)}" height="${r(ch + 0.5)}" fill="${bg}"/>${shape}</g>`;
     }).join('');
   },
 
@@ -32,7 +32,7 @@ export const charts = {
     const angle = (day) => (day / 365) * 2 * Math.PI - Math.PI / 2;
     const rays = days.map((v, i) => {
       const t = angle(i), b = a + 4 + ((R - a - 4) * v) / max;
-      return `<path d="M${r(cx + a * Math.cos(t))} ${r(cy + a * Math.sin(t))}L${r(cx + b * Math.cos(t))} ${r(cy + b * Math.sin(t))}"/>`;
+      return `<path class="ray" pathLength="1" style="--t:${r(i / days.length * 100)}" d="M${r(cx + a * Math.cos(t))} ${r(cy + a * Math.sin(t))}L${r(cx + b * Math.cos(t))} ${r(cy + b * Math.sin(t))}"/>`;
     }).join('');
     const names = [['Jan', 10], ['Apr', 105], ['Jul', 196], ['Oct', 288]]
       .map(([n, day]) => label(cx + a * 0.74 * Math.cos(angle(day)), cy + a * 0.74 * Math.sin(angle(day)) + 5, n)).join('');
@@ -53,8 +53,8 @@ export const charts = {
       path += `C${r(X(x0 + k))} ${r(Y(c0))} ${r(X(x1 - k))} ${r(Y(c1))} ${r(X(x1))} ${r(Y(y1))}`;
     }
     const middle = Math.max(90, Math.min(w - 90, X((peak.from + peak.to) / 2)));
-    return `<path d="${path}Z" fill="#ffd21f"/>` +
-      label(middle, top - 13, `${peak.kwh.toFixed(1)} at ${hours(peak.from, peak.to)}`) +
+    return `<path class="hill" d="${path}Z" fill="#ffd21f"/>` +
+      `<g class="late">${label(middle, top - 13, `${peak.kwh.toFixed(1)} at ${hours(peak.from, peak.to)}`)}</g>` +
       [[6, '6 am'], [12, 'Noon'], [18, '6 pm']].map(([t, l]) => label(X(t), base + 18, l)).join('');
   },
 
@@ -63,9 +63,10 @@ export const charts = {
     const max = Math.max(...series.map(([a, b]) => a + b), 0.1), base = h - 22, s = w / series.length, bar = s * 0.78;
     let out = '';
     series.forEach(([sun, battery], i) => {
+      const grow = `class="grow" style="--t:${r((i / series.length) * 100)}"`;
       const a = (sun / max) * (base - 4), b = (battery / max) * (base - 4);
-      if (a > 0) out += `<rect x="${r(i * s)}" y="${r(base - a)}" width="${r(bar)}" height="${r(a)}" fill="#ffd21f"/>`;
-      if (b > 0) out += `<rect x="${r(i * s)}" y="${r(base - a - b)}" width="${r(bar)}" height="${r(b)}" fill="#6ff0bd"/>`;
+      if (a > 0) out += `<rect ${grow} x="${r(i * s)}" y="${r(base - a)}" width="${r(bar)}" height="${r(a)}" fill="#ffd21f"/>`;
+      if (b > 0) out += `<rect ${grow} x="${r(i * s)}" y="${r(base - a - b)}" width="${r(bar)}" height="${r(b)}" fill="#6ff0bd"/>`;
     });
     let last = -Infinity;
     series.forEach((_, i) => {
@@ -82,10 +83,10 @@ export const charts = {
     const base = h - 24, top = 20, s = (w - 44) / 24, at = new Date(start).getHours(), max = Math.max(...dayCosts);
     const bars = dayCosts.map((v, i) => {
       const y = Math.max(2, ((base - top) * v) / max);
-      return `<rect x="${r(22 + i * s)}" y="${r(base - y)}" width="${r(s - 3)}" height="${r(y)}" rx="2" fill="${i === at ? '#ffe14d' : '#ff8fb0'}"/>`;
+      return `<rect class="grow${i === at ? ' last' : ''}" style="--t:${r(i * 2.5)}" x="${r(22 + i * s)}" y="${r(base - y)}" width="${r(s - 3)}" height="${r(y)}" rx="2" fill="${i === at ? '#ffe14d' : '#ff8fb0'}"/>`;
     }).join('');
     const right = at < 14;
-    return bars + label(22 + (right ? at + 1 : at) * s + (right ? 6 : -8), top + 12, hours(at, at + 1), right ? 'start' : 'end') +
+    return bars + `<g class="late">${label(22 + (right ? at + 1 : at) * s + (right ? 6 : -8), top + 12, hours(at, at + 1), right ? 'start' : 'end')}</g>` +
       label(22, base + 18, 'Midnight', 'start') + label(22 + 12 * s, base + 18, 'Noon') + label(22 + 24 * s, base + 18, 'Midnight', 'end');
   },
 };
